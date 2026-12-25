@@ -55,7 +55,7 @@ and a 2-commit branch tries to replay ~1,900 commits. Use
 | branch | change |
 |---|---|
 | `fix/longcat-tool-parsing` | **NOT the same branch as the row below.** Reworked 2026-08-03: its lazy `<longcat_tool_call>([\s\S]*?)</...>` under `finditer` was O(n^2) on untrusted model output — the exact ReDoS shape upstream had just eliminated in that file (#4704/#4877/#4941/#4943). Now on upstream's `_iter_delimited`; 3200 openers 947.7 ms -> 0.489 ms. 4 regression tests. |
-| `feat/memory-hybrid-recall` | **NEW branch (#172)**, split out of `feat/memory-qdrant-nomic`. Backend-independent half — hybrid BM25+dense recall + write-time supersede. 109/109 on a pure upstream ChromaDB tree. File THIS rather than the Qdrant branch. Declares a contract change: `MemorySearchHit.score` is now fused, not raw vector similarity. |
+| `feat/memory-hybrid-recall` | **NEW branch (#172)**, split out of `feat/memory-qdrant-nomic`. Backend-independent half — hybrid BM25+dense recall + write-time supersede. 109/109 on a pure upstream ChromaDB tree. **HOLD: the default weights lower recall, see below.** File THIS rather than the Qdrant branch. Declares a contract change: `MemorySearchHit.score` is now fused, not raw vector similarity. |
 | `fix/agent-context-budget-discovery` | Confirmed superseded by upstream #4886. Do not file, do not delete. |
 | `refactor/assets-move` | Rebased; 11 MB of unreferenced `.gif` media dropped. The earlier "unfileable, retire" verdict was WRONG and is retracted. |
 | `test/upstream-pr-4661` | Deleted — snapshot of a CLOSED-unmerged upstream PR that did not even match its head. Recoverable at `refs/deleted/`. |
@@ -155,11 +155,12 @@ were rewritten, so the earlier SHAs no longer exist on the branch; rollback ref 
 They are **independent**: the branches touch no common file and apply in either order.
 The earlier "file #184 first" instruction was a preference stated as a constraint.
 
-**Do not file #172 from an old checkout.** The branch gained two commits after the
-first cut: `b4f546bd` wires the three remaining recall paths (the module docstring
-claimed all four and the branch delivered one), and `b8730071` corrects the
-lexical-term benchmark to the current record. The superseded number (4-1,
-p=0.375) reads as a weak result; the actual one is 16-3, p = 0.0044.
+**HOLD #172 (2026-12-25).** Its default fusion weights lower recall: R@1 0.470
+against 0.550 for dense alone with the upstream embedder, 700 queries. The 16-3,
+p = 0.0044 that `b8730071` wrote into the branch is withdrawn, because it counted
+the same 140 queries five times; a later commit on the branch removes it. The
+draft gives the two ways forward. `b4f546bd` wires the three remaining recall
+paths, so do not file from an older checkout either.
 
 Full analysis: `docs/fork/upstream-review-20260803.md`.
 

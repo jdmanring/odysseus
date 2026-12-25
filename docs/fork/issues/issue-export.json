@@ -5988,6 +5988,20 @@
     "minimizedReason": "",
     "reactionGroups": [],
     "url": null
+   },
+   {
+    "author": {
+     "login": "jdmanring"
+    },
+    "authorAssociation": "OWNER",
+    "body": "**On hold: the default fusion weights lower recall.** The branch's own `hybrid_search`, over 700 benchmark queries, scores R@1 0.470 against 0.550 for dense alone with all-MiniLM-L6-v2 (25-81, p = 9e-08), and 0.464 against 0.584 with nomic at 256 dimensions (32-116, p = 4e-12). With the lexical weight at zero it matches dense on all 700, so the loss is the BM25 term.\n\nCause: `bm25_scores` divides by the best score for the query, so the best text match gets the full 0.40 however weak it is.\n\nThe 16-3, p = 0.0044 cited before is withdrawn; it counted the same 140 queries five times. The rare-identifier case the term was added for is still unmeasured.\n\nTo unblock: change the fusion and show it beats dense alone, or cut the branch to write-time supersede plus the single recall path. The same weights run on `develop`.",
+    "createdAt": "2026-12-25T20:00:00Z",
+    "id": "",
+    "includesCreatedEdit": false,
+    "isMinimized": false,
+    "minimizedReason": "",
+    "reactionGroups": [],
+    "url": null
    }
   ],
   "createdAt": "2026-08-03T05:00:00Z",

@@ -2,7 +2,10 @@
 
 **Branch:** `feat/memory-hybrid-recall`
 **Issue:** #172 (fork tracking, `docs/fork/issues/INDEX.md`)
-**Status:** Ready to file
+**Status:** **HOLD** - do not file. The default weights lower recall (see "What
+the lexical half is supported by"). Before filing, either change the fusion and
+show it beats dense alone, or cut the branch to write-time supersede and the
+single recall path, which do not depend on it.
 **Base:** cut from `upstream-mirror`, three commits (`514c54a1`, `b4f546bd`,
 `b8730071`), 10 files, +615/-16
 
@@ -83,31 +86,25 @@ untouched.
 
 ## What the lexical half is supported by
 
-**The lift is confirmed at multiseed.** Blend weight chosen by stratified 5-fold
-CV on train folds only, then held out; five fresh filler pools at those
-pre-registered alphas, not re-tuned, pool to **16-3 discordant (p = 0.0044, exact
-sign test)** for nomic and 20-5 (p = 0.0041) for EmbeddingGemma-300m. The lift
-lands where the mechanism predicts: per-section, essentially all of it is in the
-stale section (0.54 -> 0.67 for gemma), and every other section is unchanged.
-Current facts carry temporal language ("switched", "as of", "now") that lexical
-scoring bridges to now-queries and dense similarity underweights.
+**Nothing yet, and what has been measured is against it.** The shipped
+`hybrid_search`, at its default weights, over 700 benchmark queries:
 
-An earlier single-pool run read 4-1 discordant, p = 0.375, and was reported as
-directionally-real-but-unproven; the multi-pool study superseded it. Both states
-of the evidence are kept in the source rather than the old one being quietly
-dropped.
+| embedder | measure | dense alone | fused | fused only - dense only | p |
+|---|---|---|---|---|---|
+| all-MiniLM-L6-v2, the upstream default | R@1 | 0.550 | 0.470 | 25-81 | 9e-08 |
+| | R@5 | 0.754 | 0.703 | 24-60 | 1e-04 |
+| nomic at 256 dimensions, the fork's | R@1 | 0.584 | 0.464 | 32-116 | 4e-12 |
+| | R@5 | 0.810 | 0.739 | 20-70 | 1e-07 |
 
-**One caveat, stated because the benchmark states it.** The effect size is partly
-an artifact of corpus construction: the benchmark's stale items were authored
-with temporal markers. Real memories carry them too, which is why the mechanism
-is expected to transfer, but **the magnitude should not be quoted as a general
-number** and this PR does not quote one. What transfers is the direction and the
-mechanism, not "+2 points R@1".
+`bm25_scores` divides by the best score for the query, so the best text match
+gets the full 0.40 however weak it is. The benchmark has almost no hostnames
+or package names, so the rare-token case in the Summary is neither shown nor
+refuted.
 
-Source and reproduction: the benchmark is a separate suite of the author's;
-`benchmark/hybrid_dense.py` regenerates the study, and the numbers are recorded
-in its `results/hybrid-dense.md` and `results/score-levers.md` part 5.
-`docs/dev/memory-architecture.md` in this repo carries the same figures.
+Earlier versions of this draft cited 16-3 (p = 0.0044) and 20-5 (p = 0.0041).
+Both are withdrawn: they counted the same 140 queries five times. Record and
+reproduction: `results/hybrid-dense.md` and `benchmark/hybrid_dense.py` in the
+author's benchmark.
 
 Two negatives measured alongside, recorded so they do not get re-litigated:
 
