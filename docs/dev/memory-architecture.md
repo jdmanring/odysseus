@@ -559,13 +559,18 @@ search action all rank through the shared fusion; the chat hot path keeps its
 own tokenizer and category boosts (live-tested) but shares the fusion shape
 and the superseded filter.
 
-Status of the lexical term, upgraded 2026-07-25: the dense+BM25 lift is
-now CONFIRMED at benchmark scale: five fresh corpus pools at
-pre-registered blend weights pool to 16-3 discordant for the production
-model (p = 0.0044, exact sign test; about +2 points R@1), landing exactly
-where dense similarity is weakest, stale/temporal wording. It costs
-sub-millisecond at memory-store scale. Two related negatives, measured
-the same day so nobody re-litigates them: widening the Matryoshka
+Status of the lexical term, corrected 2026-12-25: it lowers recall on the
+memory benchmark. These weights, run through this module over 700 queries,
+score R@1 0.464 against 0.584 for dense similarity alone with nomic at 256
+dimensions (32-116 on the queries that differ, p = 4e-12), and 0.470 against
+0.550 with all-MiniLM-L6-v2. R@5 falls too, 0.739 against 0.810 and 0.703
+against 0.754. The cause is the normalization: the best BM25 match gets the
+full 0.40 however weak it is. The benchmark has almost no rare identifiers,
+so the case the term was added for is still unmeasured. The "confirmed" lift
+recorded here in July (16-3, p = 0.0044) is withdrawn: it counted the same
+140 queries five times. Record: `results/hybrid-dense.md` in the benchmark.
+
+Two related negatives from July stand: widening the Matryoshka
 truncation past 256 dims buys nothing (R@1 flat 128-768 at 140-query
 resolution), and stock cross-encoder rerankers HURT memory-shaped
 retrieval (bge-reranker-base 11-30 against dense order, p = 0.004); the

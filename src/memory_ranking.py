@@ -7,12 +7,12 @@ used a keyword-category heuristic — the same query could rank the same
 memories three different ways.
 
 The fusion shape (dense similarity + BM25 + small recency tiebreaker) is
-the deployed chat-path scheme; the benchmark's dense+BM25 study found the
-lexical term directionally lifts exactly the stale/temporal cases dense
-similarity underweights ("switched", "as of", "now"), unproven at
-benchmark scale (4-1 discordant, p=0.375) but deployable at zero
-infrastructure cost. Weights are per-call so the chat path keeps its
-live-tested values.
+the deployed chat-path scheme. The lexical term is there for exact-term
+matches such as hostnames and package names, a benefit nobody has measured.
+On the author's memory benchmark, which has almost none of those, the default
+weights rank worse than dense similarity alone: R@1 0.470 against 0.550 with
+all-MiniLM-L6-v2 over 700 queries. bm25_scores gives the best text match full
+marks however weak it is. Weights are per-call.
 
 Superseded entries (see memory_supersede) are filtered here, so no fused
 path can resurface a fact that has been replaced.
